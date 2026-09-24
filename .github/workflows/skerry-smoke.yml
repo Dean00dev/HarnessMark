@@ -1,0 +1,26 @@
+name: Skerry smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: Dean00dev/skerry@v1
+        id: default
+        with:
+          fail-on: never
+      - uses: Dean00dev/skerry@v1
+        id: refs
+        with:
+          fail-on: never
+          check-refs: true
+      - shell: bash
+        run: |
+          echo "default: findings=${{ steps.default.outputs.findings }} source=${{ steps.default.outputs.source }}"
+          echo "refs: refs-scanned=${{ steps.refs.outputs.refs-scanned }}"
+          test "${{ steps.refs.outputs.refs-scanned }}" -ge 1
